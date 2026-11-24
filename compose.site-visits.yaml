@@ -1,0 +1,43 @@
+services:
+  site-sayaci:
+    build: ./site-sayaci
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    expose: ["3806"]
+    networks: [coolify]
+    volumes:
+      - private:/var/lib/site-sayaci
+      - aggregate:/var/lib/site-sayaci/out
+    environment:
+      SITE_ID: zaman-makinesi
+      SITE_ORIGIN: https://zamanmakinesi.app
+      SITE_VISITS_ENABLED: "${SITE_VISITS_ENABLED:-0}"
+    labels:
+      com.seymata.site-visits.app: zaman-makinesi
+      com.seymata.site-visits.host: zamanmakinesi.app
+      com.seymata.site-visits.schema: '1'
+      traefik.enable: 'true'
+      traefik.docker.network: coolify
+      traefik.http.routers.site-visits-zaman-makinesi.rule: "Host(`zamanmakinesi.app`) && (Path(`/.well-known/site-visits/client.mjs`) || Path(`/.well-known/site-visits/page`))"
+      traefik.http.routers.site-visits-zaman-makinesi.entrypoints: https
+      traefik.http.routers.site-visits-zaman-makinesi.tls: 'true'
+      traefik.http.routers.site-visits-zaman-makinesi.service: site-visits-zaman-makinesi
+      traefik.http.routers.site-visits-zaman-makinesi.middlewares: site-visits-zaman-makinesi-privacy
+      traefik.http.services.site-visits-zaman-makinesi.loadbalancer.server.port: '3806'
+      traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Cookie: ''
+      traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Authorization: ''
+      traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Referer: ''
+      traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Forwarded: ''
+      traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.X-Forwarded-For: ''
+      traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.X-Real-IP: ''
+networks:
+  coolify:
+    external: true
+    name: coolify
+volumes:
+  private:
+    name: site-visits-zaman-makinesi-private
+  aggregate:
+    name: site-visits-zaman-makinesi-out
