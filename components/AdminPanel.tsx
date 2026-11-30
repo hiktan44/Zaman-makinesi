@@ -17,6 +17,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePayment } from '../contexts/PaymentContext';
 import { getCustomApiKeys, saveCustomApiKeys } from '../services/geminiService';
 import { playTick, playSuccess, playWarp } from '../lib/sfxUtils';
+import ServerSessionHistory from './ServerSessionHistory';
 import { useT } from '../lib/useT';
 
 interface AdminPanelProps {
@@ -429,6 +430,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                     {/* TAB 4: SYSTEM & GENERATION LOGS */}
                     {activeTab === 'logs' && (
                         <div className="space-y-4">
+                            <ServerSessionHistory />
                             <div className="flex items-center gap-2 overflow-x-auto pb-1">
                                 {['ALL', 'IMAGE_GENERATE', 'VIDEO_MORPH', 'NEWSPAPER_EXPORT', 'CREDIT_PURCHASE'].map((type) => (
                                     <button
