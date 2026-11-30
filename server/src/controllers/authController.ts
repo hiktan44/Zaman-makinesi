@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { recordSession } from '../services/loginJournal';
 import { query } from '../config/database';
 import { JwtPayload } from '../types';
 
@@ -61,6 +62,7 @@ export const register = async (req: Request, res: Response) => {
     const token = jwt.sign(payload, process.env.JWT_SECRET!, {
       expiresIn: process.env.JWT_EXPIRES_IN || '7d',
     } as any);
+    await recordSession(user.id, 'register');
 
     res.status(201).json({
       message: 'Kayıt başarılı',
@@ -131,6 +133,7 @@ export const login = async (req: Request, res: Response) => {
     const token = jwt.sign(payload, process.env.JWT_SECRET!, {
       expiresIn: process.env.JWT_EXPIRES_IN || '7d',
     } as any);
+    await recordSession(user.id, 'password');
 
     res.json({
       message: 'Giriş başarılı',
@@ -186,7 +189,7 @@ export const googleAuth = (req: Request, res: Response, next: any) => {
 /**
  * Google callback
  */
-export const googleCallback = (req: Request, res: Response) => {
+export const googleCallback = async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({ error: 'Oturum bulunamadı' });
@@ -204,6 +207,7 @@ export const googleCallback = (req: Request, res: Response) => {
     const token = jwt.sign(payload, process.env.JWT_SECRET!, {
       expiresIn: process.env.JWT_EXPIRES_IN || '7d',
     } as any);
+    await recordSession(user.id, 'google');
 
     // Frontend'e yönlendir
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';

@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import bodyParser from 'body-parser';
+import { initLoginJournal } from './services/loginJournal';
 import { testConnection } from './config/database';
 import passport from './config/passport';
 
@@ -105,6 +106,7 @@ async function startServer() {
   const connected = await testConnection();
   
   if (connected) {
+    await initLoginJournal();
     app.listen(PORT, () => {
       console.log(`🚀 Server ${PORT} portunda çalışıyor`);
       console.log(`📍 Health check: http://localhost:${PORT}/health`);

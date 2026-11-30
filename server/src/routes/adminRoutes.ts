@@ -1,3 +1,4 @@
+import { listSessions } from '../services/loginJournal';
 import { Router } from 'express';
 import {
   getDashboard,
@@ -18,6 +19,7 @@ const router = Router();
 
 // Tüm admin routes authenticate ve require admin middleware kullanır
 router.use(authenticateToken, requireAdmin);
+router.get('/login-events', listSessions);
 
 // GET /api/admin/dashboard - Dashboard istatistikleri
 router.get('/dashboard', getDashboard);
