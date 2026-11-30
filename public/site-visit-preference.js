@@ -5,9 +5,16 @@
   if (!config || location.origin !== config.siteOrigin || document.getElementById('site-visit-preference')) return;
   const choiceKey = 'site-visits:analytics-choice:v1';
   const loadClient = () => import('/.well-known/site-visits/client.mjs');
-  const read = () => { try { return localStorage.getItem(choiceKey); } catch { return null; } };
+  const withdrawalKey = choiceKey + ':withdrawn';
+  let withdrawn = false;
   const privacySignal = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
-  const allowed = () => read() === 'yes' && !privacySignal();
+  function allowed() {
+    try {
+      if (withdrawn || sessionStorage.getItem(withdrawalKey) || localStorage.getItem(choiceKey) !== 'yes' || privacySignal()) return false;
+      localStorage.setItem(choiceKey, 'yes');
+      return true;
+    } catch { return false; }
+  }
   const labels = document.documentElement.lang?.startsWith('en') ? {
     title: 'Visit measurement', allow: 'Allow this site to count this browser once per day',
     detail: 'The daily identifier stays on this site. Only totals go to the reporting panel. You can change this choice here.',
@@ -64,15 +71,25 @@
         isOwner: () => !localSessionAbsent() });
     } catch { /* Blocked storage, unknown identity or an unavailable collector leaves the site usable. */ }
   }
-  async function revoke() {
+  function revoke() {
     ++revision;
     syncChoice();
-    try { (client || await loadClient()).clearVisitIdentifier(); } catch { /* Site measurement may be disabled. */ }
+    try {
+      if (client) client.clearVisitIdentifier();
+      else localStorage.removeItem('site-sayaci:istanbul-day:v1');
+    } catch { /* Site measurement may be disabled. */ }
   }
   toggle.addEventListener('change', () => {
-    const yes = toggle.checked && !privacySignal();
-    try { localStorage.setItem(choiceKey, yes ? 'yes' : 'no'); } catch { syncChoice(); return; }
-    if (yes) void record(); else void revoke();
+    withdrawn = !toggle.checked || privacySignal();
+    try {
+      if (withdrawn) sessionStorage.setItem(withdrawalKey, 'yes');
+      else sessionStorage.removeItem(withdrawalKey);
+      localStorage.setItem(choiceKey, withdrawn ? 'no' : 'yes');
+    } catch {
+      withdrawn = true;
+      try { localStorage.removeItem(choiceKey); } catch {}
+    }
+    if (withdrawn) revoke(); else void record();
   });
   window.addEventListener('storage', event => {
     if (event.key !== choiceKey && event.key !== null) {

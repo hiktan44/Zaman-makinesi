@@ -20,7 +20,7 @@ services:
       com.seymata.site-visits.schema: '1'
       traefik.enable: 'true'
       traefik.docker.network: coolify
-      traefik.http.routers.site-visits-zaman-makinesi.rule: "Host(`zamanmakinesi.app`) && (Path(`/.well-known/site-visits/client.mjs`) || Path(`/.well-known/site-visits/page`))"
+      traefik.http.routers.site-visits-zaman-makinesi.rule: "Host(`zamanmakinesi.app`) && ((Path(`/.well-known/site-visits/client.mjs`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/.well-known/site-visits/page`) && Method(`POST`)))"
       traefik.http.routers.site-visits-zaman-makinesi.entrypoints: https
       traefik.http.routers.site-visits-zaman-makinesi.tls: 'true'
       traefik.http.routers.site-visits-zaman-makinesi.service: site-visits-zaman-makinesi
@@ -28,6 +28,8 @@ services:
       traefik.http.services.site-visits-zaman-makinesi.loadbalancer.server.port: '3806'
       traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Cookie: ''
       traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Authorization: ''
+      traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Proxy-Authorization: ''
+      traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.CF-Connecting-IP: ''
       traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Referer: ''
       traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.Forwarded: ''
       traefik.http.middlewares.site-visits-zaman-makinesi-privacy.headers.customrequestheaders.X-Forwarded-For: ''
