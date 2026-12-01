@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import { useT } from '../lib/useT';
 import Header from './Header';
+import VideoGuide from './VideoGuide';
 import { ERAS } from '../constants/eraConstants';
 import { eraText } from '../constants/eraDisplay';
 import { playTick, playWarp } from '../lib/sfxUtils';
@@ -148,6 +149,8 @@ export default function IntroPage({ onStart, onOpenPricing, onOpenAuth, onOpenAd
                                 </div>
                             </div>
 
+                            <a href="#video-rehber" className="font-semibold text-amber-300 underline underline-offset-4">{t('guide.link')}</a>
+
                             {/* Trust Proof Badges */}
                             <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800/80 w-full">
                                 <div>
@@ -248,6 +251,8 @@ export default function IntroPage({ onStart, onOpenPricing, onOpenAuth, onOpenAd
                         </div>
                     </div>
                 </section>
+
+                <VideoGuide />
 
                 {/* 2. BENTO GRID FEATURES */}
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

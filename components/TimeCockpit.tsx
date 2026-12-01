@@ -92,7 +92,8 @@ export default function TimeCockpit({
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="relative flex flex-wrap items-center gap-3">
+                        <a href="#video-rehber" className="text-xs font-bold text-amber-300 underline underline-offset-4">{t('guide.link')}</a>
                         {/* Audio Toggle */}
                         <button
                             onClick={handleToggleSfx}

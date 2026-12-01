@@ -15,6 +15,7 @@ import AdminPanel from './components/AdminPanel';
 import Footer from './components/Footer';
 import Header, { AppMainTab } from './components/Header';
 import IntroPage from './components/IntroPage';
+import VideoGuide from './components/VideoGuide';
 import TimeCockpit from './components/TimeCockpit';
 import HistoricalNewspaper from './components/HistoricalNewspaper';
 import VideoMorphModal from './components/VideoMorphModal';
@@ -338,6 +339,8 @@ function App() {
                                 onOpenPricing={() => setShowPricingModal(true)}
                             />
                         )}
+
+                        {(appState === 'idle' || appState === 'image-uploaded') && <VideoGuide />}
 
                         {(appState === 'generating' || appState === 'results-shown') && (
                             <div className="w-full max-w-7xl mx-auto px-4 py-8 flex flex-col items-center space-y-6 animate-in fade-in duration-300">

@@ -247,6 +247,90 @@ export const APP_DICT: Record<string, Entry> = {
     tr: 'Basit Bir Filtre Değil, ',
     en: 'Not Just a Filter, ',
   },
+  'guide.link': {
+    tr: "Kullanım videosu",
+    en: "Video guide",
+  },
+  'guide.title': {
+    tr: "Zaman Makinesi kullanım rehberi",
+    en: "Zaman Makinesi video guide",
+  },
+  'guide.description': {
+    tr: "Portre yüklemekten tarihi gazete hazırlamaya kadar uygulamayı adım adım izleyin. İlgilendiğiniz bölümü seçerek doğrudan o konuya geçin.",
+    en: "See how to use the app, from uploading a portrait to creating a historical newspaper. Select a chapter to jump straight to that topic.",
+  },
+  'guide.chapters': {
+    tr: "Bölümler",
+    en: "Chapters",
+  },
+  'guide.summary': {
+    tr: "{count} bölüm · 10:00",
+    en: "{count} chapters · 10:00",
+  },
+  'guide.narration': {
+    tr: "Türkçe anlatım",
+    en: "Turkish narration",
+  },
+  'guide.youtube': {
+    tr: "YouTube’da izle",
+    en: "Watch on YouTube",
+  },
+  'guide.chapter0': {
+    tr: "Giriş ve Platform Tanıtımı",
+    en: "Introduction and platform overview",
+  },
+  'guide.chapter1': {
+    tr: "Öncesi ve Sonrası Canlı Karşılaştırma",
+    en: "Live before-and-after comparison",
+  },
+  'guide.chapter2': {
+    tr: "Temel Stüdyo Özellikleri ve Sorular",
+    en: "Studio basics and common questions",
+  },
+  'guide.chapter3': {
+    tr: "Zaman Kokpiti ve Dijital Devreler",
+    en: "Time cockpit and digital circuits",
+  },
+  'guide.chapter4': {
+    tr: "Portre Yükleme ve Hazırlık",
+    en: "Uploading and preparing a portrait",
+  },
+  'guide.chapter5': {
+    tr: "On Yıllık Zaman Tüneli ve Antik Çağlar",
+    en: "Decade timeline and ancient eras",
+  },
+  'guide.chapter6': {
+    tr: "Osmanlı, Doğu ve Gelecek Portalları",
+    en: "Ottoman, Eastern and future portals",
+  },
+  'guide.chapter7': {
+    tr: "Çoklu Çağ Seçimi ve Yolculuğu Başlatma",
+    en: "Choosing multiple eras and starting the journey",
+  },
+  'guide.chapter8': {
+    tr: "Dikey Canlı Video ve Kıyafet Dönüşümü",
+    en: "Vertical video and outfit transformation",
+  },
+  'guide.chapter9': {
+    tr: "Tarihi Gazete Basımevi ve Manşet Kurgu",
+    en: "Historical newspaper studio and headlines",
+  },
+  'guide.chapter10': {
+    tr: "Zaman Gezgini Pasaportu ve Yüksek Kalite Çıktı",
+    en: "Time traveller passport and high-quality export",
+  },
+  'guide.chapter11': {
+    tr: "Deri Ciltli Tarih Albümü ve Çoklu Dil",
+    en: "Leather-bound history album and languages",
+  },
+  'guide.chapter12': {
+    tr: "Ücretsiz Kayıt ve Mobil Kullanım",
+    en: "Free registration and mobile use",
+  },
+  'guide.chapter13': {
+    tr: "Genel Değerlendirme ve Başlangıç",
+    en: "Recap and getting started",
+  },
   'ip.cta.launch': {
     tr: '🚀 ZAMAN KOKPİTİNİ ÇALIŞTIR',
     en: '🚀 LAUNCH THE TIME COCKPIT',
