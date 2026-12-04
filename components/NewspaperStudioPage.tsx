@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useState, useRef } from 'react';
-import html2canvas from 'html2canvas';
+import html2canvas from 'html2canvas-pro';
 import { ERAS, EraDefinition } from '../constants/eraConstants';
 import { playCameraShutter, playSuccess, playTick } from '../lib/sfxUtils';
 import { useAuth } from '../contexts/AuthContext';
