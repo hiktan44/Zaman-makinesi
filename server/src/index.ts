@@ -11,9 +11,9 @@ import authRoutes from './routes/authRoutes';
 import creditRoutes from './routes/creditRoutes';
 import paymentRoutes, { webhookRouter } from './routes/paymentRoutes';
 import adminRoutes from './routes/adminRoutes';
-
-// Services
-import { useCredit } from './controllers/creditController';
+import yapayZekaRoutes from './routes/yapayZekaRoutes';
+import { initHizSiniri } from './services/hizSiniri';
+import { initYapayZekaIsleri } from './services/yapayZeka/isler';
 
 dotenv.config();
 
@@ -28,6 +28,9 @@ app.use(cors({
 
 // Önemli: Stripe webhook route'u ÖNCE tanımlanmalı çünkü raw body gerekiyor
 app.use('/api', webhookRouter);
+
+// Yapay zekâ uçları kendi gövde sınırıyla, genel JSON ayrıştırıcıdan önce bağlanır
+app.use('/api/ai', yapayZekaRoutes);
 
 // Diğer JSON parsing middleware'leri
 app.use(express.json());
@@ -52,8 +55,7 @@ app.get('/api', (req: Request, res: Response) => {
       '/api/credits - Credit management',
       '/api/payments - Payments',
       '/api/admin - Admin panel',
-      '/api/image/use-credit - Use credit for image generation',
-      '/api/image/generate - Generate image (legacy)'
+      '/api/ai - Korumalı görsel ve video üretimi'
     ]
   });
 });
@@ -63,30 +65,6 @@ app.use('/api', paymentRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/credits', creditRoutes);
 app.use('/api/admin', adminRoutes);
-
-// Özel endpoint: Görsel üretimi için kredi kullan
-app.post('/api/image/use-credit', passport.authenticate('jwt', { session: false }), async (req: Request, res: Response) => {
-  try {
-    const { userId } = req.body;
-    
-    // İstek yapan kullanıcı ile userId eşleşiyor mu kontrol et
-    const requestUser = req.user as any;
-    if (requestUser.id !== userId) {
-      return res.status(403).json({ error: 'Yetkisiz işlem' });
-    }
-    
-    const { description, metadata } = req.body;
-    
-    const result = await useCredit(userId, description, metadata);
-    res.json(result);
-  } catch (error: any) {
-    if (error.message === 'Yetersiz kredi') {
-      return res.status(400).json({ error: 'Yetersiz kredi. Lütfen kredi satın alın.' });
-    }
-    console.error('Kredi kullanma hatası:', error);
-    res.status(500).json({ error: 'Sunucu hatası' });
-  }
-});
 
 // 404 handler
 app.use((req: Request, res: Response) => {
@@ -107,6 +85,8 @@ async function startServer() {
   
   if (connected) {
     await initLoginJournal();
+    await initHizSiniri();
+    await initYapayZekaIsleri();
     app.listen(PORT, () => {
       console.log(`🚀 Server ${PORT} portunda çalışıyor`);
       console.log(`📍 Health check: http://localhost:${PORT}/health`);

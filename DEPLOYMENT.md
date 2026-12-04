@@ -51,6 +51,16 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 # Stripe
 STRIPE_SECRET_KEY=sk_test_xxxxx
 STRIPE_WEBHOOK_SECRET=whsec_xxxxx
+
+# Yapay zekâ sağlayıcı anahtarları: YALNIZ burada, sunucuda. Ön yüze (VITE_*) asla konmaz.
+GEMINI_API_KEY=
+FAL_KEY=
+# İsteğe bağlı
+KIE_API_KEY=
+GEMINI_IMAGE_MODEL=          # virgülle model listesi; boşsa kod içi varsayılan
+AI_YEDEK_GORSEL=1            # 0: anahtarsız metinden görsel yedeğini kapatır
+AI_KREDI_GORSEL=1
+AI_KREDI_VIDEO=5
 ```
 
 ### 2. Veritabanı Migration
@@ -82,7 +92,6 @@ npm install
 #### .env Dosyasını Güncelle:
 
 ```env
-VITE_API_KEY=AIzaSyByyT0fQQGSpwcF7gEPS8dJSeSzrJnnRRY
 VITE_API_URL=http://localhost:3001/api
 ```
 
@@ -116,8 +125,8 @@ Frontend: http://localhost:5173
 # Build Command: npm run build
 # Publish Directory: dist
 # Environment Variables:
-#   - VITE_API_KEY: [Gemini API key]
-#   - VITE_API_URL: [Backend URL, örn: https://api.zamanmakinesi.com]
+#   - VITE_API_URL: [Backend URL, örn: https://api.zamanmakinesi.app]
+#   Sağlayıcı anahtarı (Gemini, FAL, Kie) ön yüze KONMAZ; VITE_ değişkenleri pakete gömülür.
 ```
 
 ### 2. Backend Deploy (Node.js)
@@ -136,6 +145,7 @@ Frontend: http://localhost:5173
 #   - GOOGLE_CLIENT_SECRET: [Google OAuth Client Secret]
 #   - STRIPE_SECRET_KEY: [Stripe Secret Key]
 #   - STRIPE_WEBHOOK_SECRET: [Stripe Webhook Secret]
+#   - GEMINI_API_KEY, FAL_KEY (isteğe bağlı KIE_API_KEY): yalnız çalışma zamanı (build-time kapalı)
 #   - PORT: 3001
 ```
 
@@ -165,7 +175,11 @@ npm run migrate
 - `POST /api/payments/create-checkout` - Checkout session oluştur (token gerekli)
 - `POST /api/payments/webhook` - Stripe webhook (public)
 - `GET /api/payments` - Kullanıcının ödemeleri (token gerekli)
-- `POST /api/image/use-credit` - Görsel üretimi için kredi kullan (token gerekli)
+
+### Yapay Zekâ (token + hız sınırı; kredi atomik ayrılır, hata olursa iade edilir)
+- `POST /api/ai/donem-gorseli` - `{ image, eraId }` ile dönem görseli (1 kredi)
+- `POST /api/ai/video` - `{ image, kalite, not? }` ile video işi başlatır (5 kredi)
+- `GET /api/ai/video/:id` - Video işinin durumu
 
 ### Admin
 - `GET /api/admin/dashboard` - Dashboard istatistikleri (admin)
