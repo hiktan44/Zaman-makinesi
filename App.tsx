@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useState, ChangeEvent, useEffect } from 'react';
-import { generateDecadeImage } from './services/geminiService';
+import { generateDecadeImage } from './services/aiService';
+import { ApiHatasi } from './services/apiClient';
 import PolaroidCard from './components/PolaroidCard';
 import { createAlbumPage } from './lib/albumUtils';
 import { addTimestampToImage } from './lib/imageUtils';
@@ -82,7 +83,7 @@ function App() {
         imageUrl: ''
     });
 
-    const { credits, isPremium, useCredit, costs } = usePayment();
+    const { credits, setCreditsExact, costs } = usePayment();
     const { user, isAuthenticated } = useAuth();
 
     const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
@@ -110,7 +111,8 @@ function App() {
     const handleSelectAll = () => setSelectedEraIds(ALL_ERA_IDS);
     const handleClearAll = () => setSelectedEraIds([]);
 
-    const generateSingleEra = async (eraId: string, sourceImg: string) => {
+    /** Tek dönem üretir. 'dur' dönerse toplu üretim kesilir (oturum/kredi/hız sınırı). */
+    const generateSingleEra = async (eraId: string, sourceImg: string): Promise<'tamam' | 'hata' | 'dur'> => {
         const startTime = Date.now();
         const eraDef = ERAS.find(e => e.id === eraId);
         const eraDisplay = eraDef ? eraText(eraDef, lang).year : eraId;
@@ -121,12 +123,9 @@ function App() {
         }));
 
         try {
-            const resultUrl = await generateDecadeImage(sourceImg, eraId);
-            const timestampedUrl = await addTimestampToImage(resultUrl, eraDisplay);
-
-            if (!isPremium) {
-                useCredit(costs.SINGLE_PHOTO);
-            }
+            const sonuc = await generateDecadeImage(sourceImg, eraId);
+            setCreditsExact(sonuc.kalanKredi);
+            const timestampedUrl = await addTimestampToImage(sonuc.image, eraDisplay);
 
             playCameraShutter();
             setGeneratedImages(prev => ({
@@ -145,6 +144,7 @@ function App() {
                 status: 'SUCCESS',
                 details: 'Yapay Zeka Dönem Dönüşümü'
             });
+            return 'tamam';
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : t('error.unknown');
             setGeneratedImages(prev => ({
@@ -161,6 +161,20 @@ function App() {
                 status: 'ERROR',
                 details: errorMessage
             });
+
+            if (err instanceof ApiHatasi) {
+                if (typeof err.kalanKredi === 'number') setCreditsExact(err.kalanKredi);
+                if (err.kod === 'yetersiz_kredi' || err.durum === 402) {
+                    setShowPricingModal(true);
+                    return 'dur';
+                }
+                if (err.durum === 401) {
+                    setShowAuthModal(true);
+                    return 'dur';
+                }
+                if (err.durum === 429 || err.durum === 503) return 'dur';
+            }
+            return 'hata';
         }
     };
 
@@ -173,7 +187,7 @@ function App() {
         }
 
         const requiredCredits = selectedEraIds.length * costs.SINGLE_PHOTO;
-        if (!isPremium && credits < requiredCredits) {
+        if (credits < requiredCredits) {
             alert(t('app.insufficient', { n: selectedEraIds.length, req: requiredCredits, credits }));
             setShowPricingModal(true);
             return;
@@ -185,7 +199,7 @@ function App() {
 
         const eraQueue = [...selectedEraIds];
         for (const eraId of eraQueue) {
-            await generateSingleEra(eraId, uploadedImage);
+            if (await generateSingleEra(eraId, uploadedImage) === 'dur') break;
             await new Promise(resolve => setTimeout(resolve, 800));
         }
 
@@ -196,6 +210,11 @@ function App() {
     const handleBatchGenerateCategory = async (cat: EraCategory) => {
         if (!uploadedImage) return;
 
+        if (!isAuthenticated) {
+            setShowAuthModal(true);
+            return;
+        }
+
         const targetEras = cat === 'all' ? ERAS : ERAS.filter(e => e.category === cat);
         const ungeneratedEras = targetEras.filter(e => !generatedImages[e.id] || generatedImages[e.id].status !== 'done');
 
@@ -205,7 +224,7 @@ function App() {
         }
 
         const requiredCredits = ungeneratedEras.length * costs.SINGLE_PHOTO;
-        if (!isPremium && credits < requiredCredits) {
+        if (credits < requiredCredits) {
             alert(t('app.insufficientCat', { n: ungeneratedEras.length, req: requiredCredits }));
             setShowPricingModal(true);
             return;
@@ -214,7 +233,7 @@ function App() {
         playWarp();
         setIsLoading(true);
         for (const era of ungeneratedEras) {
-            await generateSingleEra(era.id, uploadedImage);
+            if (await generateSingleEra(era.id, uploadedImage) === 'dur') break;
             await new Promise(resolve => setTimeout(resolve, 800));
         }
         playSuccess();
@@ -514,6 +533,8 @@ function App() {
                         images={completedImagesList}
                         originalImage={uploadedImage}
                         onNavigateToCockpit={() => setActiveTab('cockpit')}
+                        onRequireAuth={() => setShowAuthModal(true)}
+                        onNeedCredits={() => setShowPricingModal(true)}
                     />
                 )}
 

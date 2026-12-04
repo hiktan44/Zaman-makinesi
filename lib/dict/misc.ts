@@ -22,77 +22,77 @@ export const MISC_DICT: Record<string, Entry> = {
     tr: 'Çok fazla istek gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.',
     en: 'Too many requests were sent. Please try again in a few minutes.',
   },
+  'api.err.network': {
+    tr: 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.',
+    en: 'Could not reach the server. Check your connection and try again.',
+  },
+  'api.err.generic': {
+    tr: 'Bir hata oluştu. Lütfen tekrar deneyin.',
+    en: 'Something went wrong. Please try again.',
+  },
+  'api.err.session': {
+    tr: 'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.',
+    en: 'Your session has expired. Please sign in again.',
+  },
+  'api.err.credits': {
+    tr: 'Yetersiz kredi. Lütfen kredi satın alın.',
+    en: 'Not enough credits. Please buy credits.',
+  },
+  'api.err.input': {
+    tr: 'Fotoğraf kabul edilmedi. JPEG, PNG veya WEBP, en fazla 8 MB olmalı.',
+    en: 'The photo was not accepted. Use JPEG, PNG or WEBP, up to 8 MB.',
+  },
+  'api.err.unavailable': {
+    tr: 'Bu özellik şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.',
+    en: 'This feature is unavailable right now. Please try again later.',
+  },
+  'api.err.failedRefunded': {
+    tr: 'Görsel şu anda üretilemedi. Krediniz iade edildi.',
+    en: 'The image could not be created right now. Your credit was refunded.',
+  },
+  'api.err.videoRefunded': {
+    tr: 'Video üretilemedi. Krediniz iade edildi.',
+    en: 'The video could not be created. Your credits were refunded.',
+  },
+  'api.err.rateMin': {
+    tr: 'Çok fazla istek gönderildi. Lütfen {n} dakika sonra tekrar deneyin.',
+    en: 'Too many requests. Please try again in {n} minutes.',
+  },
+  'video.p1': {
+    tr: '[1/3] Fotoğraf hazırlanıyor ve gönderiliyor...',
+    en: '[1/3] Preparing and sending the photo...',
+  },
+  'video.p2': {
+    tr: '[2/3] Video sıraya alındı...',
+    en: '[2/3] The video is queued...',
+  },
+  'video.queue': {
+    tr: '[2/3] Sırada bekleniyor (sıra: {pos})...',
+    en: '[2/3] Waiting in the queue (position: {pos})...',
+  },
+  'video.working': {
+    tr: '[2/3] Canlı kareler ve kıyafet dönüşümü işleniyor ({s} sn)...',
+    en: '[2/3] Processing the live frames and outfit transformation ({s}s)...',
+  },
+  'video.done': {
+    tr: '[3/3] Video tamamlandı, yükleniyor...',
+    en: '[3/3] Video complete, loading...',
+  },
+  'video.timeout': {
+    tr: 'Video beklenenden uzun sürdü. Tamamlanmazsa krediniz otomatik iade edilir.',
+    en: 'The video took longer than expected. If it does not finish, your credits are refunded automatically.',
+  },
   'stripe.loadError': {
     tr: 'Stripe yüklenemedi. Lütfen sayfayı yenileyin.',
     en: 'Stripe could not be loaded. Please refresh the page.',
-  },
-  'fal.p1': {
-    tr: '[1/3] Fotoğraf hazırlanıyor ve Fal.ai modeline gönderiliyor...',
-    en: '[1/3] Preparing the photo and sending it to the Fal.ai model...',
-  },
-  'fal.p2': {
-    tr: '[2/3] Model çalışıyor (Kuyruk ID: {id}...)...',
-    en: '[2/3] The model is running (Queue ID: {id}...)...',
-  },
-  'fal.queue': {
-    tr: '[2/3] Sırada bekleniyor (Sıra pozisyonu: {pos})...',
-    en: '[2/3] Waiting in the queue (Queue position: {pos})...',
-  },
-  'fal.priority': {
-    tr: 'Öncelikli',
-    en: 'Priority',
-  },
-  'fal.working': {
-    tr: '[2/3] AI Canlı Kareleri ve Kıyafet Dönüşümünü İşliyor ({s}s)...',
-    en: '[2/3] AI is processing the live frames and outfit transformation ({s}s)...',
-  },
-  'fal.done': {
-    tr: '[3/3] Video tamamlandı, indiriliyor...',
-    en: '[3/3] Video complete, downloading...',
-  },
-  'fal.queueErr': {
-    tr: 'Fal.ai Kuyruk Hatası ({status}): {text}',
-    en: 'Fal.ai Queue Error ({status}): {text}',
-  },
-  'fal.failedWith': {
-    tr: 'Fal.ai işlemi başarısız oldu: {reason}',
-    en: 'The Fal.ai operation failed: {reason}',
-  },
-  'fal.unknown': {
-    tr: 'Bilinmeyen hata',
-    en: 'Unknown error',
-  },
-  'fal.noKey': {
-    tr: 'Fal.ai API Anahtarı (FAL_KEY) bulunamadı. Lütfen anahtarınızı girin.',
-    en: 'Fal.ai API key (FAL_KEY) not found. Please enter your key.',
-  },
-  'fal.timeout': {
-    tr: 'Fal.ai işlemi zaman aşımına uğradı veya devam ediyor.',
-    en: 'The Fal.ai operation timed out or is still in progress.',
-  },
-  'fal.callErr': {
-    tr: 'Fal.ai API çağrısı sırasında bir hata oluştu.',
-    en: 'An error occurred during the Fal.ai API call.',
-  },
-  'kie.err': {
-    tr: 'Kie.ai API Hatası: {text}',
-    en: 'Kie.ai API Error: {text}',
-  },
-  'kie.noKey': {
-    tr: 'Kie.ai API Anahtarı bulunamadı. Lütfen anahtarınızı girin.',
-    en: 'Kie.ai API key not found. Please enter your key.',
-  },
-  'kie.incomplete': {
-    tr: 'Kie.ai Google Omni video oluşturma tamamlanamadı.',
-    en: 'Kie.ai Google Omni video generation could not be completed.',
   },
   'album.title': {
     tr: 'Past Forward ile oluşturuldu',
     en: 'Created with Past Forward',
   },
   'album.sub': {
-    tr: 'Google AI Studio üzerinde',
-    en: 'Built on Google AI Studio',
+    tr: 'zamanmakinesi.app ile hazırlandı',
+    en: 'Made with zamanmakinesi.app',
   },
   'album.credit': {
     tr: 'Hikmet Tanrıverdi tarafından oluşturuldu',

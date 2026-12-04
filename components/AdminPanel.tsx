@@ -15,8 +15,8 @@ import {
 } from '../lib/adminStore';
 import { useAuth } from '../contexts/AuthContext';
 import { usePayment } from '../contexts/PaymentContext';
-import { getCustomApiKeys, saveCustomApiKeys } from '../services/geminiService';
-import { playTick, playSuccess, playWarp } from '../lib/sfxUtils';
+import { istek } from '../services/apiClient';
+import { playTick, playWarp } from '../lib/sfxUtils';
 import ServerSessionHistory from './ServerSessionHistory';
 import { useT } from '../lib/useT';
 
@@ -27,7 +27,7 @@ interface AdminPanelProps {
 
 export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     const { user, isAdmin } = useAuth();
-    const { credits, addCredits } = usePayment();
+    const { credits, refreshCredits } = usePayment();
     const { t } = useT();
 
     const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'purchases' | 'logs' | 'settings'>('overview');
@@ -37,10 +37,6 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [logFilter, setLogFilter] = useState<string>('ALL');
     const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-    // API Keys state
-    const [geminiKeyInput, setGeminiKeyInput] = useState<string>('');
-    const [kieKeyInput, setKieKeyInput] = useState<string>('');
 
     const showToast = (msg: string) => {
         setToastMessage(msg);
@@ -52,23 +48,24 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
             setUsersList(getAdminUsers());
             setPurchasesList(getAdminPurchases());
             setLogsList(getAdminLogs());
-            const keys = getCustomApiKeys();
-            setGeminiKeyInput(keys.geminiKey);
-            setKieKeyInput(keys.kieKey);
         }
     }, [isOpen]);
 
     if (!isOpen) return null;
 
-    // Quick Action: Add 1000 credits to admin
-    const handleAddAdminCredits = (amount: number = 1000) => {
+    // Quick Action: yöneticinin kendi hesabına sunucuda kredi ekler (sunucu yönetici yetkisini denetler)
+    const handleAddAdminCredits = async (amount: number = 1000) => {
+        if (!user) return;
         playWarp();
-        addCredits(amount);
-        if (user?.email) {
+        try {
+            await istek('/api/credits/add', { govde: { userId: user.id, amount, reason: 'Yönetim paneli' } });
+            await refreshCredits();
             updateUserCredits(user.email, credits + amount);
             setUsersList(getAdminUsers());
+            showToast(t('ad.toastAdd', { n: amount }));
+        } catch (e) {
+            showToast(e instanceof Error ? e.message : t('api.err.generic'));
         }
-        showToast(t('ad.toastAdd', { n: amount }));
     };
 
     // User credit adjustment
@@ -84,12 +81,6 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
         setUsersList(updated);
         saveAdminUsers(updated);
         showToast(t('ad.toastUser', { email, d: `${delta > 0 ? '+' : ''}${delta}` }));
-    };
-
-    const handleSaveApiKeys = () => {
-        playSuccess();
-        saveCustomApiKeys(geminiKeyInput, kieKeyInput);
-        showToast(t('ad.toastKeys'));
     };
 
     // Filtered users
@@ -484,53 +475,18 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                         </div>
                     )}
 
-                    {/* TAB 5: SETTINGS & API KEYS */}
+                    {/* TAB 5: SETTINGS (anahtarlar yalnız sunucuda) */}
                     {activeTab === 'settings' && (
                         <div className="space-y-6 max-w-2xl">
                             {/* API Keys Configuration Box */}
                             <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
                                 <h3 className="text-sm font-black text-white flex items-center gap-2">
-                                    <span>🔑</span>{t('ad.keysTitle')}
+                                    <span>🔒</span>{t('ad.keysTitle')}
                                 </h3>
                                 <p className="text-xs text-slate-400">
                                     {t('ad.keysDesc')}
                                 </p>
 
-                                <div className="space-y-3 pt-2">
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-300 mb-1">
-                                            {t('ad.kie')}
-                                        </label>
-                                        <input
-                                            type="password"
-                                            placeholder="kie_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                                            value={kieKeyInput}
-                                            onChange={(e) => setKieKeyInput(e.target.value)}
-                                            className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-amber-300 focus:outline-none focus:border-amber-400"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-300 mb-1">
-                                            Google Gemini API Key (Gemini 2.0 Flash / Imagen)
-                                        </label>
-                                        <input
-                                            type="password"
-                                            placeholder="AIzaSyxxxxxxxxxxxxxxxxxxxxxxxx"
-                                            value={geminiKeyInput}
-                                            onChange={(e) => setGeminiKeyInput(e.target.value)}
-                                            className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-amber-300 focus:outline-none focus:border-amber-400"
-                                        />
-                                    </div>
-
-                                    <button
-                                        onClick={handleSaveApiKeys}
-                                        className="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-md transition cursor-pointer flex items-center gap-2"
-                                    >
-                                        <span>💾</span>
-                                        <span>{t('ad.saveKeys')}</span>
-                                    </button>
-                                </div>
                             </div>
 
                             {/* Credit Rates */}
