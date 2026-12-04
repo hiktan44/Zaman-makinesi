@@ -153,7 +153,7 @@ const INITIAL_LOGS: SystemLog[] = [
         creditsUsed: 1,
         latencyMs: 1420,
         status: 'SUCCESS',
-        details: 'Kie.ai Seedance 5 — 8k Portre Tamamlandı'
+        details: 'Dönem portresi tamamlandı'
     },
     {
         id: 'log_2',
@@ -164,7 +164,7 @@ const INITIAL_LOGS: SystemLog[] = [
         creditsUsed: 1,
         latencyMs: 1280,
         status: 'SUCCESS',
-        details: 'Kie.ai Seedance 5 — Flapper Portrait Tamamlandı'
+        details: 'Flapper portresi tamamlandı'
     },
     {
         id: 'log_3',

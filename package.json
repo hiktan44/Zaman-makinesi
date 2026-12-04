@@ -11,9 +11,7 @@
     "serve": "vite preview --port 3000 --host 0.0.0.0"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
     "@stripe/stripe-js": "^8.6.1",
-    "@supabase/supabase-js": "^2.90.1",
     "@tailwindcss/postcss": "^4.1.17",
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.12",

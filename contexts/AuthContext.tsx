@@ -2,79 +2,70 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase, isSupabaseConfigured, logOut } from '../services/supabaseService';
+import React, { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
+import { ApiKullanici, OTURUM_OLAYI, benKimim, cikisYap, googleDonusunuIsle, tokenAl } from '../services/apiClient';
 import { checkIsAdmin } from '../lib/adminStore';
 
 interface AuthContextType {
-    user: User | null;
-    session: Session | null;
+    user: ApiKullanici | null;
     loading: boolean;
     isAuthenticated: boolean;
     isAdmin: boolean;
+    /** Sunucudaki kullanıcı ve kredi bilgisini yeniden okur. */
+    refreshUser: () => Promise<ApiKullanici | null>;
     signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<User | null>(() => {
+    const [user, setUser] = useState<ApiKullanici | null>(null);
+    const [loading, setLoading] = useState<boolean>(() => !!tokenAl() || window.location.pathname === '/auth/google/callback');
+
+    const refreshUser = useCallback(async () => {
         try {
-            const saved = localStorage.getItem('zm_local_user');
-            return saved ? JSON.parse(saved) : null;
+            const u = await benKimim();
+            setUser(u);
+            return u;
         } catch {
+            // Ağ hatası: mevcut durumu koru, oturumu düşürme.
             return null;
-        }
-    });
-    const [session, setSession] = useState<Session | null>(null);
-    const [loading, setLoading] = useState(false);
-
-    useEffect(() => {
-        if (!isSupabaseConfigured) {
-            // Local storage auth listener
-            const handleLocalAuth = (e: CustomEvent) => {
-                setUser(e.detail);
-            };
-            window.addEventListener('zm_auth_changed', handleLocalAuth as EventListener);
-            return () => {
-                window.removeEventListener('zm_auth_changed', handleLocalAuth as EventListener);
-            };
-        }
-
-        // Supabase session check
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setSession(session);
-            if (session?.user) {
-                setUser(session.user);
-            }
+        } finally {
             setLoading(false);
-        }).catch(() => setLoading(false));
-
-        // Listen for Supabase auth changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            setSession(session);
-            setUser(session?.user ?? null);
-            setLoading(false);
-        });
-
-        return () => subscription.unsubscribe();
+        }
     }, []);
 
+    useEffect(() => {
+        googleDonusunuIsle();
+        // Eski sürümün yerel sahte oturumunu temizle.
+        try { localStorage.removeItem('zm_local_user'); } catch { /* yok say */ }
+        refreshUser();
+
+        const oturumDegisti = () => {
+            if (!tokenAl()) {
+                setUser(null);
+                setLoading(false);
+            } else {
+                refreshUser();
+            }
+        };
+        window.addEventListener(OTURUM_OLAYI, oturumDegisti);
+        return () => window.removeEventListener(OTURUM_OLAYI, oturumDegisti);
+    }, [refreshUser]);
+
     const signOut = async () => {
-        await logOut();
+        cikisYap();
         setUser(null);
-        setSession(null);
     };
 
-    const isAdmin = checkIsAdmin(user?.email);
+    const isAdmin = !!user && (user.is_admin || checkIsAdmin(user.email));
 
-    const value = {
+    const value: AuthContextType = {
         user,
-        session,
         loading,
         isAuthenticated: !!user,
         isAdmin,
+        refreshUser,
         signOut,
     };
 

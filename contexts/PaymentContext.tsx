@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 
 export interface CreditCosts {
@@ -12,6 +12,7 @@ export interface CreditCosts {
     VIDEO_MORPH: number;
 }
 
+// Gösterim amaçlı: asıl düşüm sunucuda yapılır (AI_KREDI_GORSEL / AI_KREDI_VIDEO).
 export const CREDIT_COSTS: CreditCosts = {
     SINGLE_PHOTO: 1,
     NEWSPAPER_EXPORT: 1,
@@ -20,64 +21,51 @@ export const CREDIT_COSTS: CreditCosts = {
 };
 
 interface PaymentContextType {
+    /** Sunucudaki kredi bakiyesi (oturum yoksa 0). */
     credits: number;
     isPremium: boolean;
+    /** Yalnız ekrandaki sayıyı düşürür; gerçek düşüm sunucuda yapılır. */
     useCredit: (amount?: number) => boolean;
+    /** Yalnız ekrandaki sayıyı artırır; sunucu bakiyesini değiştirmez. */
     addCredits: (amount: number) => void;
+    /** Sunucunun döndürdüğü kalan krediyi ekrana yazar. */
     setCreditsExact: (amount: number) => void;
+    /** Bakiyeyi sunucudan yeniden okur. */
+    refreshCredits: () => Promise<void>;
     setPremium: (value: boolean) => void;
     costs: CreditCosts;
 }
 
 const PaymentContext = createContext<PaymentContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'zaman_makinesi_credits';
 const PREMIUM_KEY = 'zaman_makinesi_premium';
-const INITIAL_FREE_CREDITS = 5; // 5 Ücretsiz Başlangıç Kredisi
-const ADMIN_INITIAL_CREDITS = 1000; // 1000 Admin Kredisi
+const ESKI_KREDI_KEY = 'zaman_makinesi_credits';
 
 export function PaymentProvider({ children }: { children: ReactNode }) {
-    const { isAdmin, user } = useAuth();
-
-    const [credits, setCredits] = useState<number>(() => {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? parseInt(saved, 10) : INITIAL_FREE_CREDITS;
-    });
+    const { user, refreshUser } = useAuth();
+    const [credits, setCredits] = useState<number>(0);
 
     const [isPremium, setIsPremium] = useState<boolean>(() => {
-        const saved = localStorage.getItem(PREMIUM_KEY);
-        return saved === 'true';
+        try { return localStorage.getItem(PREMIUM_KEY) === 'true'; } catch { return false; }
     });
 
-    // If logged in as admin, ensure they have at least 1000 credits
     useEffect(() => {
-        if (isAdmin && credits < 1000) {
-            setCredits(ADMIN_INITIAL_CREDITS);
-            localStorage.setItem(STORAGE_KEY, ADMIN_INITIAL_CREDITS.toString());
-        }
-    }, [isAdmin]);
+        // Eski sürümün tarayıcıda tuttuğu kredi artık kullanılmıyor.
+        try { localStorage.removeItem(ESKI_KREDI_KEY); } catch { /* yok say */ }
+    }, []);
 
-    // Save to localStorage whenever credits change
     useEffect(() => {
-        localStorage.setItem(STORAGE_KEY, credits.toString());
-    }, [credits]);
+        setCredits(user ? user.credits : 0);
+    }, [user]);
 
-    // Save to localStorage whenever premium status changes
     useEffect(() => {
-        localStorage.setItem(PREMIUM_KEY, isPremium.toString());
+        try { localStorage.setItem(PREMIUM_KEY, isPremium.toString()); } catch { /* yok say */ }
     }, [isPremium]);
 
     const useCredit = (amount: number = 1): boolean => {
-        if (isPremium) {
-            return true;
-        }
-
-        if (credits >= amount) {
-            setCredits(prev => Math.max(0, prev - amount));
-            return true;
-        }
-
-        return false;
+        if (credits < amount) return false;
+        setCredits(prev => Math.max(0, prev - amount));
+        return true;
     };
 
     const addCredits = (amount: number) => {
@@ -85,8 +73,13 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
     };
 
     const setCreditsExact = (amount: number) => {
-        setCredits(amount);
+        if (Number.isFinite(amount)) setCredits(Math.max(0, amount));
     };
+
+    const refreshCredits = useCallback(async () => {
+        const u = await refreshUser();
+        if (u) setCredits(u.credits);
+    }, [refreshUser]);
 
     const setPremium = (value: boolean) => {
         setIsPremium(value);
@@ -99,6 +92,7 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
             useCredit,
             addCredits,
             setCreditsExact,
+            refreshCredits,
             setPremium,
             costs: CREDIT_COSTS
         }}>

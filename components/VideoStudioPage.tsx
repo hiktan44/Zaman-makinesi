@@ -4,8 +4,10 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { playCameraShutter, playSuccess, playTick, playWarp } from '../lib/sfxUtils';
-import { generateFalAiVideo } from '../services/falAiService';
-import { getCustomApiKeys, saveCustomApiKeys } from '../services/geminiService';
+import { videoUret, VideoKalitesi } from '../services/videoService';
+import { ApiHatasi } from '../services/apiClient';
+import { useAuth } from '../contexts/AuthContext';
+import { usePayment } from '../contexts/PaymentContext';
 import { useT } from '../lib/useT';
 import { t as tt } from '../lib/i18n';
 
@@ -13,6 +15,10 @@ interface VideoStudioPageProps {
     images: { eraId: string; url: string }[];
     originalImage: string | null;
     onNavigateToCockpit: () => void;
+    /** Oturum yoksa giriş penceresini açar. */
+    onRequireAuth?: () => void;
+    /** Kredi yetmezse paket penceresini açar. */
+    onNeedCredits?: () => void;
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -110,9 +116,13 @@ const ERA_THEMES: EraTheme[] = [
 
 export default function VideoStudioPage({
     originalImage,
-    onNavigateToCockpit
+    onNavigateToCockpit,
+    onRequireAuth,
+    onNeedCredits
 }: VideoStudioPageProps) {
     const { t, lang } = useT();
+    const { isAuthenticated } = useAuth();
+    const { credits, costs, setCreditsExact } = usePayment();
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -127,16 +137,14 @@ export default function VideoStudioPage({
     const [progress, setProgress] = useState(0);
     const [activeEraIndex, setActiveEraIndex] = useState(0);
 
-    // Fal.ai Omni Latest states
+    // Yapay zekâ video üretimi durumu (üretim sunucuda yapılır)
     const [falLoading, setFalLoading] = useState(false);
     const [falStatusMsg, setFalStatusMsg] = useState<string | null>(null);
     const [falErrorMsg, setFalErrorMsg] = useState<string | null>(null);
-    const [selectedFalModel, setSelectedFalModel] = useState<string>('fal-ai/veo-2');
+    const [kalite, setKalite] = useState<VideoKalitesi>('sinematik');
     const [generatedVideoUrl, setGeneratedVideoUrl] = useState<string | null>(null);
     const [customPromptNote, setCustomPromptNote] = useState(() => t('vs.defaultNote'));
     const [noteEdited, setNoteEdited] = useState(false);
-    const [showApiKeyModal, setShowApiKeyModal] = useState(false);
-    const [falKeyInput, setFalKeyInput] = useState('');
     const [statusToast, setStatusToast] = useState<string | null>(null);
 
     const animFrameRef = useRef<number | null>(null);
@@ -146,8 +154,6 @@ export default function VideoStudioPage({
         if (originalImage) {
             setUserImage(originalImage);
         }
-        const { falKey } = getCustomApiKeys();
-        if (falKey) setFalKeyInput(falKey);
     }, [originalImage]);
 
     // Varsayılan talimat metni dile göre değişir (kullanıcı düzenlemediyse)
@@ -588,53 +594,43 @@ export default function VideoStudioPage({
         }
     };
 
-    // Fal.ai Omni Latest Video Generation
-    const handleGenerateFalAi = async () => {
-        const { falKey } = getCustomApiKeys();
-        if (!falKey) {
-            setShowApiKeyModal(true);
+    // Yapay zekâ video üretimi: kuyruk ve sağlayıcı sunucuda, istemci yalnız durum sorar.
+    const handleGenerateVideo = async () => {
+        if (!isAuthenticated) {
+            onRequireAuth?.();
+            return;
+        }
+        if (credits < costs.VIDEO_MORPH) {
+            setFalErrorMsg(t('api.err.credits'));
+            onNeedCredits?.();
             return;
         }
 
         playWarp();
         setFalLoading(true);
         setFalErrorMsg(null);
-        setFalStatusMsg(t('vs.status1'));
+        setGeneratedVideoUrl(null);
+        setFalStatusMsg(t('video.p1'));
 
         try {
-            const response = await generateFalAiVideo({
-                image: userImage,
-                prompt: customPromptNote,
-                model: selectedFalModel,
-                aspectRatio: '9:16',
-                duration: '5',
-                onProgress: (msg) => setFalStatusMsg(msg)
+            const sonuc = await videoUret(userImage, kalite, customPromptNote, (mesaj, kalanKredi) => {
+                setFalStatusMsg(mesaj);
+                if (typeof kalanKredi === 'number') setCreditsExact(kalanKredi);
             });
-
-            if (response.status === 'COMPLETED' && response.videoUrl) {
-                setGeneratedVideoUrl(response.videoUrl);
-                playSuccess();
-                setStatusToast(t('vs.toastOk'));
-            } else if (response.status === 'FAILED') {
-                throw new Error(response.message || t('vs.failed'));
-            } else {
-                setStatusToast(t('vs.toastBg'));
+            setGeneratedVideoUrl(sonuc.videoUrl);
+            playSuccess();
+            setStatusToast(t('vs.toastOk'));
+        } catch (err) {
+            if (err instanceof ApiHatasi) {
+                if (typeof err.kalanKredi === 'number') setCreditsExact(err.kalanKredi);
+                if (err.kod === 'yetersiz_kredi') onNeedCredits?.();
+                if (err.durum === 401) onRequireAuth?.();
             }
-        } catch (err: any) {
-            console.error('Fal.ai generation error:', err);
-            setFalErrorMsg(err.message || t('vs.errGeneric'));
+            setFalErrorMsg(err instanceof Error && err.message ? err.message : t('vs.errGeneric'));
         } finally {
             setFalLoading(false);
             setTimeout(() => setStatusToast(null), 4000);
         }
-    };
-
-    const handleSaveFalKey = () => {
-        if (!falKeyInput.trim()) return;
-        saveCustomApiKeys(undefined, undefined, falKeyInput.trim());
-        setShowApiKeyModal(false);
-        playSuccess();
-        handleGenerateFalAi();
     };
 
     return (
@@ -659,7 +655,7 @@ export default function VideoStudioPage({
                                 {t('vs.title')}
                             </h2>
                             <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-cyan-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">
-                                FAL.AI OMNI
+                                {t('vs.badge')}
                             </span>
                         </div>
                         <p className="text-xs text-slate-400">
@@ -695,10 +691,10 @@ export default function VideoStudioPage({
                         <span>{falErrorMsg}</span>
                     </div>
                     <button
-                        onClick={() => setShowApiKeyModal(true)}
+                        onClick={() => setFalErrorMsg(null)}
                         className="px-3 py-1 rounded-xl bg-red-500/30 hover:bg-red-500/50 text-white font-bold text-[11px] whitespace-nowrap cursor-pointer"
                     >
-                        {t('vs.checkKey')}
+                        {t('vs.dismiss')}
                     </button>
                 </div>
             )}
@@ -732,7 +728,7 @@ export default function VideoStudioPage({
                         {/* Minimal top status */}
                         <div className="absolute top-4 right-4 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-white text-[10px] font-mono px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-lg pointer-events-none">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>{falLoading ? t('vs.processing') : isRecording ? t('vs.recordingLabel', { n: recordProgress }) : 'FAL.AI OMNI 60 FPS'}</span>
+                            <span>{falLoading ? t('vs.processing') : isRecording ? t('vs.recordingLabel', { n: recordProgress }) : t('vs.liveFps')}</span>
                         </div>
 
                         {/* Bottom Floating Controls (When canvas is active) */}
@@ -779,17 +775,17 @@ export default function VideoStudioPage({
                     <div className="w-full max-w-[340px] flex flex-col gap-2.5 mt-4">
                         <button
                             disabled={falLoading || isRecording}
-                            onClick={handleGenerateFalAi}
+                            onClick={handleGenerateVideo}
                             className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/25 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                             <span>{falLoading ? '⏳' : '🚀'}</span>
-                            <span>{falLoading ? t('vs.computing') : t('vs.generate')}</span>
+                            <span>{falLoading ? t('vs.computing') : t('vs.generate', { n: costs.VIDEO_MORPH })}</span>
                         </button>
 
                         {generatedVideoUrl ? (
                             <a
                                 href={generatedVideoUrl}
-                                download="zaman-makinesi-fal-omni.mp4"
+                                download="zaman-makinesi-video.mp4"
                                 target="_blank"
                                 rel="noreferrer"
                                 className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-black text-xs shadow-xl active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer text-center"
@@ -810,36 +806,32 @@ export default function VideoStudioPage({
                     </div>
                 </div>
 
-                {/* RIGHT: Fal.ai Model Settings & Motion Prompts */}
+                {/* RIGHT: Video kalite ayarları ve hareket talimatı */}
                 <div className="lg:col-span-7 flex flex-col space-y-6">
                     
-                    {/* Fal.ai Engine Settings Card */}
+                    {/* Video ayarları kartı */}
                     <div className="rounded-3xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
                         <div className="flex items-center justify-between">
                             <h3 className="text-base font-black text-white flex items-center gap-2">
                                 <span>🤖</span>{t('vs.settings')}
                             </h3>
-                            <button
-                                onClick={() => setShowApiKeyModal(true)}
-                                className="text-xs font-bold text-amber-400 hover:underline cursor-pointer flex items-center gap-1"
-                            >
-                                <span>🔑</span>
-                                <span>{t('vs.setKey')}</span>
-                            </button>
+                            <span className="text-xs font-bold text-amber-400">
+                                {t('vs.cost', { n: costs.VIDEO_MORPH })}
+                            </span>
                         </div>
 
                         {/* Model Selector */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            {[
-                                { id: 'fal-ai/veo-2', name: 'Fal.ai Omni / Veo 2', badge: t('vs.recommended') },
-                                { id: 'fal-ai/kling-video/v1.5/pro/image-to-video', name: 'Kling 1.5 Pro', badge: 'HD Motion' },
-                                { id: 'fal-ai/minimax/video-01/image-to-video', name: 'Minimax Video-01', badge: 'Fast' }
-                            ].map((m) => (
+                            {([
+                                { id: 'sinematik', name: t('vs.qCinema'), badge: t('vs.recommended') },
+                                { id: 'hd', name: t('vs.qHd'), badge: t('vs.qHdBadge') },
+                                { id: 'hizli', name: t('vs.qFast'), badge: t('vs.qFastBadge') }
+                            ] as { id: VideoKalitesi; name: string; badge: string }[]).map((m) => (
                                 <div
                                     key={m.id}
-                                    onClick={() => { playTick(); setSelectedFalModel(m.id); }}
+                                    onClick={() => { playTick(); setKalite(m.id); }}
                                     className={`p-3 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-                                        selectedFalModel === m.id
+                                        kalite === m.id
                                             ? 'bg-amber-500/15 border-amber-400 text-amber-300 shadow-md'
                                             : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white'
                                     }`}
@@ -932,42 +924,6 @@ export default function VideoStudioPage({
                 </div>
             </div>
 
-            {/* Quick Fal.ai API Key Modal */}
-            {showApiKeyModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
-                    <div className="w-full max-w-md bg-slate-950 border border-slate-800 rounded-3xl p-6 space-y-4 text-white shadow-2xl">
-                        <div className="flex items-center justify-between">
-                            <h3 className="font-black text-base flex items-center gap-2">
-                                <span>🔑</span>{t('vs.keyTitle')}
-                            </h3>
-                            <button
-                                onClick={() => setShowApiKeyModal(false)}
-                                className="w-8 h-8 rounded-lg bg-slate-900 text-slate-400 hover:text-white"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                        <p className="text-xs text-slate-400">
-                            {t('vs.keyDesc')}
-                        </p>
-                        <input
-                            type="password"
-                            placeholder="Key xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                            value={falKeyInput}
-                            onChange={(e) => setFalKeyInput(e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-amber-300 focus:outline-none focus:border-amber-400"
-                        />
-                        <div className="flex gap-3 pt-2">
-                            <button
-                                onClick={handleSaveFalKey}
-                                className="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition cursor-pointer"
-                            >
-                                {t('vs.keySave')}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

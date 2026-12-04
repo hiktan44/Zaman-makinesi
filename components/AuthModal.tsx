@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useState } from 'react';
-import { signInWithEmail, signUpWithEmail, signInWithGoogle } from '../services/supabaseService';
+import { girisYap, kayitOl, googleIleGiris } from '../services/apiClient';
 import { useT } from '../lib/useT';
 import LangSwitch from './LangSwitch';
 
@@ -40,19 +40,13 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         setLoading(true);
 
         try {
-            let result;
             if (isSignUp) {
-                result = await signUpWithEmail(email, password);
+                await kayitOl(email, password);
             } else {
-                result = await signInWithEmail(email, password);
+                await girisYap(email, password);
             }
-
-            if (result.error) {
-                setError(result.error.message);
-            } else {
-                onClose();
-                resetForm();
-            }
+            onClose();
+            resetForm();
         } catch (err: any) {
             setError(err.message);
         } finally {
@@ -64,15 +58,8 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         setError('');
         setLoading(true);
 
-        try {
-            await signInWithGoogle();
-            onClose();
-            resetForm();
-        } catch (err: any) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
+        // Sunucudaki Google girişine yönlendirir; dönüşte oturum otomatik açılır.
+        googleIleGiris();
     };
 
     const resetForm = () => {

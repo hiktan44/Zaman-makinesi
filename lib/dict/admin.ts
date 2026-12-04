@@ -58,10 +58,6 @@ export const ADMIN_DICT: Record<string, Entry> = {
     tr: 'Tamamlanan Siparişler: ',
     en: 'Completed Orders: ',
   },
-  'ad.toastKeys': {
-    tr: 'API Anahtarları başarıyla kaydedildi!',
-    en: 'API keys saved successfully!',
-  },
   'ad.title': {
     tr: 'ZAMAN MAKİNESİ — YÖNETİM PANELİ',
     en: 'ZAMAN MAKİNESİ — ADMIN PANEL',
@@ -215,20 +211,12 @@ export const ADMIN_DICT: Record<string, Entry> = {
     en: 'Technical Detail',
   },
   'ad.keysTitle': {
-    tr: ' Özel API Anahtarları (Admin Canlı Yapılandırma)',
-    en: ' Custom API Keys (Admin Live Configuration)',
+    tr: ' API Anahtarları Sunucuda',
+    en: ' API Keys Live on the Server',
   },
   'ad.keysDesc': {
-    tr: 'Sunucu ortam değişkenlerini değiştirmeden tarayıcınızdan doğrudan kendi API anahtarınızı tanımlayabilirsiniz.',
-    en: 'You can define your own API key directly from your browser without changing the server environment variables.',
-  },
-  'ad.kie': {
-    tr: 'Kie.ai API Key (Seedance 5 — 10:1 Maliyet Avantajı)',
-    en: 'Kie.ai API Key (Seedance 5 — 10:1 Cost Advantage)',
-  },
-  'ad.saveKeys': {
-    tr: 'API Anahtarlarını Kaydet',
-    en: 'Save API Keys',
+    tr: 'Yapay zekâ anahtarları tarayıcıda tutulmaz. Sunucunun ortam değişkenlerinden yönetilir (Coolify, API uygulaması).',
+    en: 'AI keys are never kept in the browser. They are managed in the server environment variables (Coolify, API app).',
   },
   'ad.ratesTitle': {
     tr: ' Kredi & Harcama Maliyetleri',

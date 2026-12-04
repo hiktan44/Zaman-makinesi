@@ -478,45 +478,29 @@ export const STUDIO_DICT: Record<string, Entry> = {
     tr: 'Kıyafetler rüzgarda canlı dalgalansın, altın enerji dalgasıyla çağlar arası kesintisiz ve akıcı dönüşsün.',
     en: 'Let the clothes ripple lively in the wind and transform seamlessly and fluidly between eras with a wave of golden energy.',
   },
-  'vs.status1': {
-    tr: '[1/3] Fal.ai sunucusuna bağlanılıyor...',
-    en: '[1/3] Connecting to the Fal.ai server...',
-  },
   'vs.toastOk': {
-    tr: 'Fal.ai Videosu Başarıyla Oluşturuldu!',
-    en: 'Fal.ai video created successfully!',
-  },
-  'vs.failed': {
-    tr: 'Fal.ai işlemi başarısız oldu.',
-    en: 'The Fal.ai operation failed.',
-  },
-  'vs.toastBg': {
-    tr: 'Video arka planda işleniyor...',
-    en: 'The video is being processed in the background...',
+    tr: 'Video başarıyla oluşturuldu!',
+    en: 'Video created successfully!',
   },
   'vs.errGeneric': {
-    tr: 'Fal.ai video üretimi sırasında bir hata oluştu.',
-    en: 'An error occurred during Fal.ai video generation.',
+    tr: 'Video üretimi sırasında bir hata oluştu.',
+    en: 'An error occurred during video generation.',
   },
   'vs.title': {
-    tr: 'FAL.AI OMNI LATEST — CANLI VİDEO & KIYAFET DÖNÜŞÜMÜ',
-    en: 'FAL.AI OMNI LATEST — LIVE VIDEO & OUTFIT TRANSFORMATION',
+    tr: 'YAPAY ZEKÂ VİDEO — CANLI VİDEO & KIYAFET DÖNÜŞÜMÜ',
+    en: 'AI VIDEO — LIVE VIDEO & OUTFIT TRANSFORMATION',
   },
   'vs.desc': {
-    tr: 'Fal.ai Omni Latest / Veo 2 motoru ile tek fotoğraftaki insan canlanır, rüzgarda kıyafetleri dalgalanır ve animasyonla çağlar arası kıyafet değiştirir.',
-    en: 'With the Fal.ai Omni Latest / Veo 2 engine, the person in a single photo comes to life, their clothes ripple in the wind, and they change outfits between eras with animation.',
+    tr: 'Yapay zekâ video motoruyla tek fotoğraftaki insan canlanır, rüzgarda kıyafetleri dalgalanır ve animasyonla çağlar arası kıyafet değiştirir.',
+    en: 'With the AI video engine, the person in a single photo comes to life, their clothes ripple in the wind, and they change outfits between eras with animation.',
   },
   'vs.pick': {
     tr: 'Farklı Fotoğraf Seç',
     en: 'Choose a Different Photo',
   },
-  'vs.checkKey': {
-    tr: '🔑 Anahtarı Kontrol Et',
-    en: '🔑 Check the Key',
-  },
   'vs.processing': {
-    tr: 'FAL.AI İŞLENİYOR',
-    en: 'FAL.AI PROCESSING',
+    tr: 'VİDEO İŞLENİYOR',
+    en: 'PROCESSING VIDEO',
   },
   'vs.speedFast': {
     tr: '⚡ HIZLI',
@@ -531,12 +515,12 @@ export const STUDIO_DICT: Record<string, Entry> = {
     en: '⏱ NORMAL',
   },
   'vs.computing': {
-    tr: 'Fal.ai Omni Hesaplanıyor...',
-    en: 'Fal.ai Omni Is Computing...',
+    tr: 'Video hesaplanıyor...',
+    en: 'Computing the video...',
   },
   'vs.generate': {
-    tr: 'Fal.ai Omni Latest ile Video Üret',
-    en: 'Generate Video with Fal.ai Omni Latest',
+    tr: 'Yapay Zekâ ile Video Üret ({n} kredi)',
+    en: 'Generate AI Video ({n} credits)',
   },
   'vs.dlAi': {
     tr: 'Oluşturulan AI Videoyu İndir (MP4)',
@@ -547,20 +531,16 @@ export const STUDIO_DICT: Record<string, Entry> = {
     en: 'Download the Live Outfit Video (60 FPS)',
   },
   'vs.settings': {
-    tr: ' Fal.ai Model & Motor Ayarları',
-    en: ' Fal.ai Model & Engine Settings',
-  },
-  'vs.setKey': {
-    tr: 'Fal.ai Key Ayarla',
-    en: 'Set Fal.ai Key',
+    tr: ' Video Kalitesi & Hareket Ayarları',
+    en: ' Video Quality & Motion Settings',
   },
   'vs.recommended': {
     tr: 'Önerilen',
     en: 'Recommended',
   },
   'vs.promptLabel': {
-    tr: 'Fal.ai Hareket & Kıyafet Dönüşüm Talimatı (Prompt):',
-    en: 'Fal.ai Motion & Outfit Transformation Instruction (Prompt):',
+    tr: 'Hareket & Kıyafet Dönüşüm Talimatı:',
+    en: 'Motion & Outfit Transformation Instruction:',
   },
   'vs.preset1': {
     tr: '⚡ Hızlı ve Akıcı Kıyafet Dönüşümü',
@@ -582,16 +562,40 @@ export const STUDIO_DICT: Record<string, Entry> = {
     tr: 'CANLI',
     en: 'LIVE',
   },
-  'vs.keyTitle': {
-    tr: ' Fal.ai API Anahtarınızı (FAL_KEY) Girin',
-    en: ' Enter Your Fal.ai API Key (FAL_KEY)',
+  'vs.badge': {
+    tr: 'AI VİDEO',
+    en: 'AI VIDEO',
   },
-  'vs.keyDesc': {
-    tr: 'Fal.ai Omni / Veo 2 video motorunu çalıştırmak için lütfen Fal.ai anahtarınızı girin:',
-    en: 'Please enter your Fal.ai key to run the Fal.ai Omni / Veo 2 video engine:',
+  'vs.liveFps': {
+    tr: 'CANLI 60 FPS',
+    en: 'LIVE 60 FPS',
   },
-  'vs.keySave': {
-    tr: 'Kaydet & Video Üret',
-    en: 'Save & Generate Video',
+  'vs.dismiss': {
+    tr: 'Kapat',
+    en: 'Dismiss',
+  },
+  'vs.cost': {
+    tr: '{n} kredi / video',
+    en: '{n} credits / video',
+  },
+  'vs.qCinema': {
+    tr: 'Sinematik',
+    en: 'Cinematic',
+  },
+  'vs.qHd': {
+    tr: 'Yüksek Detay',
+    en: 'High Detail',
+  },
+  'vs.qHdBadge': {
+    tr: 'HD hareket',
+    en: 'HD motion',
+  },
+  'vs.qFast': {
+    tr: 'Hızlı',
+    en: 'Fast',
+  },
+  'vs.qFastBadge': {
+    tr: 'Daha kısa bekleme',
+    en: 'Shorter wait',
   },
 };
